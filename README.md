@@ -61,6 +61,12 @@ predictions = mlp.predict(X_test)
 - **ReLU**: Recommended for hidden layers, prevents vanishing gradient problem
 - **Tanh**: Similar to Sigmoid but with output range [-1, 1]
 
+## Results
+
+The network achieves strong performance on the MNIST dataset. Below is a visualization of the training results:
+
+![MNIST Results](mnist_predictions.png)
+
 ## License
 
 This project is licensed under the MIT License. See the LICENSE file for details.
