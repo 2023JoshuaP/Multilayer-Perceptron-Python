@@ -55,34 +55,75 @@ def compute_accuracy(model, X, y_labels):
     return correct, len(y_labels), correct / len(y_labels) * 100
 
 train_c, train_n, train_acc = compute_accuracy(mlp, X_train, y_train)
-val_c,   val_n,   val_acc   = compute_accuracy(mlp, X_val, y_val)
-test_c,  test_n,  test_acc  = compute_accuracy(mlp, X_test, y_test)
+val_c, val_n, val_acc = compute_accuracy(mlp, X_val, y_val)
+test_c, test_n, test_acc = compute_accuracy(mlp, X_test, y_test)
 
-print(f"\n── Results (activation: {mlp.activation}) ──")
-print(f"  Train Accuracy:      {train_c}/{train_n} ({train_acc:.2f}%)")
-print(f"  Validation Accuracy: {val_c}/{val_n} ({val_acc:.2f}%)")
-print(f"  Test Accuracy:       {test_c}/{test_n} ({test_acc:.2f}%)")
-
-print("\n── Sample Test Predictions ──")
-preds_test = mlp.prediction(X_test)
-for i in range(20):
-    pc = np.argmax(preds_test[i])
-    print(f"  Expected: {y_test[i]}  |  Predicted: {pc}  |  Confidence: {preds_test[i][pc]:.4f}")
+print(f"  RESULTADOS FINALES  (activación: {mlp.activation})")
+print(f"{'═'*60}")
+print(f"  Entrenamiento (70%): {train_c}/{train_n} ({train_acc:.2f}%)")
+print(f"  Validación (15%): {val_c}/{val_n} ({val_acc:.2f}%)")
+print(f"  Test (15%): {test_c}/{test_n} ({test_acc:.2f}%)")
 
 n_samples = 20
 rows, cols = 4, 5
 
-rng_plot = np.random.default_rng(seed=123)
-sample_idx = rng_plot.choice(len(X_test), size=n_samples, replace=False)
+preds_val = mlp.prediction(X_val)
 
-fig, axes = plt.subplots(rows, cols, figsize=(12, 10))
-fig.suptitle(
-    f"MLP MNIST — Activation: {mlp.activation}  |  "
-    f"Test Accuracy: {test_acc:.2f}%",
-    fontsize=14, fontweight="bold",
+rng_val_plot = np.random.default_rng()
+val_sample_idx = rng_val_plot.choice(len(X_val), size=n_samples, replace=False)
+
+print(f"Predicciones sobre VALIDACIÓN")
+for i, idx in enumerate(val_sample_idx):
+    pc = np.argmax(preds_val[idx])
+    marca = "✓" if y_val[idx] == pc else "✗"
+    print(f"{marca}  Esperado: {y_val[idx]} | Predicho: {pc} | Confianza: {preds_val[idx][pc]:.4f}")
+
+fig1, axes1 = plt.subplots(rows, cols, figsize=(12, 10))
+fig1.suptitle(
+    f"VALIDACIÓN — Activación: {mlp.activation}  |  "
+    f"Val Accuracy: {val_acc:.2f}%",
+    fontsize=13, fontweight="bold",
 )
 
-for ax, idx in zip(axes.flat, sample_idx):
+for ax, idx in zip(axes1.flat, val_sample_idx):
+    img = X_val[idx].reshape(28, 28)
+    expected = int(y_val[idx])
+    predicted = int(np.argmax(preds_val[idx]))
+    confidence = preds_val[idx][predicted]
+
+    ax.imshow(img, cmap="gray")
+    ax.axis("off")
+
+    is_correct = expected == predicted
+    color = "#2e7d32" if is_correct else "#c62828"
+    ax.set_title(
+        f"Esperado: {expected}\nPredicción: {predicted} ({confidence:.1%})",
+        fontsize=9, color=color, fontweight="bold",
+    )
+
+plt.tight_layout()
+plt.savefig("mnist_val_predictions.png", dpi=150)
+plt.show()
+print("Plot guardado: mnist_val_predictions.png")
+
+preds_test = mlp.prediction(X_test)
+
+rng_test_plot = np.random.default_rng(seed=123)
+test_sample_idx = rng_test_plot.choice(len(X_test), size=n_samples, replace=False)
+
+print(f"Evaluación final sobre TEST")
+for i, idx in enumerate(test_sample_idx):
+    pc = np.argmax(preds_test[idx])
+    marca = "✓" if y_test[idx] == pc else "✗"
+    print(f"  {marca}  Esperado: {y_test[idx]}  |  Predicho: {pc}  |  Confianza: {preds_test[idx][pc]:.4f}")
+
+fig2, axes2 = plt.subplots(rows, cols, figsize=(12, 10))
+fig2.suptitle(
+    f"Test Final — Activación: {mlp.activation}  |  Test Accuracy: {test_acc:.2f}%",
+    fontsize=13, fontweight="bold",
+)
+
+for ax, idx in zip(axes2.flat, test_sample_idx):
     img = X_test[idx].reshape(28, 28)
     expected = int(y_test[idx])
     predicted = int(np.argmax(preds_test[idx]))
@@ -99,6 +140,6 @@ for ax, idx in zip(axes.flat, sample_idx):
     )
 
 plt.tight_layout()
-plt.savefig("mnist_predictions.png", dpi=150)
+plt.savefig("mnist_test_predictions.png", dpi=150)
 plt.show()
-print("\nPlot saved to mnist_predictions.png")
+print("Plot guardado: mnist_test_predictions.png")
