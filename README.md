@@ -65,7 +65,9 @@ predictions = mlp.predict(X_test)
 
 The network achieves strong performance on the MNIST dataset. Below is a visualization of the training results:
 
-![MNIST Results](mnist_predictions.png)
+![MNIST Results](pictures/mnist_val_predictions.png)
+
+![MNIST Results](pictures/mnist_test_predictions.png)
 
 ## License
 
